@@ -1,0 +1,46 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# Local file vault / uploads
+storage/
+backend/storage/
+
+# Markdown: ignore all .md files (including BUILD.md) except README.md
+*.md
+!README.md
+!readme.md
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+*$py.class
+build/
+dist/
+wheels/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Node / Next.js (frontend)
+node_modules/
+.next/
+out/
+.vercel/
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

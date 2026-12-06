@@ -1,0 +1,1 @@
+"""EnclaveRAG FastAPI backend package."""
