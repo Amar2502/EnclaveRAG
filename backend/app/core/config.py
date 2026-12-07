@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "EnclaveRAG API"
     ENV: str = "dev"
     DEBUG: bool = True
+    FRONTEND_URL: str = "http://localhost:3000"
 
     # Neon PostgreSQL
     DATABASE_URL: str = ""
@@ -31,7 +32,8 @@ class Settings(BaseSettings):
     # JWT Auth
     JWT_SECRET: str = "change-me-in-production"
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 540  # 9 hours (full workday)
+    INVITE_TOKEN_EXPIRE_HOURS: int = 168  # 7 days
 
     # Qdrant Cloud
     QDRANT_URL: str = ""
@@ -45,6 +47,7 @@ class Settings(BaseSettings):
     # AI Providers
     GEMINI_API_KEY: str = ""
     EMBEDDING_MODEL: str = "gemini-embedding-001"
+    EMBEDDING_DIM: int = 768
     LLM_MODEL: str = "gemini-2.5-flash"
     COHERE_API_KEY: str = ""
 

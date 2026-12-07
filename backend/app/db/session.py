@@ -80,8 +80,9 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 
 
 async def set_tenant_context(session: AsyncSession, tenant_id: uuid.UUID | str) -> None:
-    """Bind tenant_id to the current transaction for PostgreSQL RLS enforcement."""
+    """Switch to NOBYPASSRLS role and bind tenant_id for the current transaction."""
     normalized_tid = str(uuid.UUID(str(tenant_id)))
+    await session.execute(text("SET LOCAL ROLE enclave_app"))
     await session.execute(
         text("SELECT set_config('app.current_tenant_id', :tid, true)"),
         {"tid": normalized_tid},
