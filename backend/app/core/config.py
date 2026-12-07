@@ -19,6 +19,14 @@ class Settings(BaseSettings):
 
     # Neon PostgreSQL
     DATABASE_URL: str = ""
+    DATABASE_URL_POOLED: str = ""
+
+    # Neon Object Storage (S3-compatible)
+    AWS_ENDPOINT_URL_S3: str = ""
+    AWS_ACCESS_KEY_ID: str = ""
+    AWS_SECRET_ACCESS_KEY: str = ""
+    AWS_REGION: str = ""
+    S3_BUCKET: str = ""
 
     # JWT Auth
     JWT_SECRET: str = "change-me-in-production"

@@ -31,6 +31,12 @@ htmlcov/
 venv/
 env/
 
+# Database / Alembic (keep alembic.ini, env.py, and alembic/versions/*.py tracked)
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
 # Node / Next.js (frontend)
 node_modules/
 .next/

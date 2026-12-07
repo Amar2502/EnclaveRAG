@@ -18,8 +18,10 @@ _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
 
 
-def _build_async_db_url_and_args(raw_url: str) -> tuple[str, dict[str, str]]:
-    """Convert a standard Postgres URL into an asyncpg URL and SSL connect_args."""
+def build_async_db_url_and_args(
+    raw_url: str, *, pooled: bool = False
+) -> tuple[str, dict[str, object]]:
+    """Convert a Postgres URL into an asyncpg URL and connect_args (SSL + pooler safety)."""
     if not raw_url:
         raise RuntimeError("DATABASE_URL is not configured in backend/.env.")
 
@@ -27,10 +29,15 @@ def _build_async_db_url_and_args(raw_url: str) -> tuple[str, dict[str, str]]:
     scheme = "postgresql+asyncpg" if parsed.scheme in {"postgres", "postgresql"} else parsed.scheme
     base_url = f"{scheme}://{parsed.netloc}{parsed.path}"
 
-    needs_ssl = "sslmode=require" in raw_url or (
-        parsed.hostname is not None and parsed.hostname.endswith(".neon.tech")
-    )
-    connect_args = {"ssl": "require"} if needs_ssl else {}
+    connect_args: dict[str, object] = {}
+    hostname = parsed.hostname or ""
+    if "sslmode=require" in raw_url or hostname.endswith(".neon.tech"):
+        connect_args["ssl"] = "require"
+
+    # Neon PgBouncer transaction pooling requires disabling asyncpg prepared statement cache.
+    if pooled or "-pooler." in hostname:
+        connect_args["statement_cache_size"] = 0
+
     return base_url, connect_args
 
 
@@ -38,7 +45,10 @@ def get_engine() -> AsyncEngine:
     """Lazily create and return the shared async SQLAlchemy engine."""
     global _engine
     if _engine is None:
-        db_url, connect_args = _build_async_db_url_and_args(settings.DATABASE_URL)
+        raw_url = settings.DATABASE_URL_POOLED or settings.DATABASE_URL
+        db_url, connect_args = build_async_db_url_and_args(
+            raw_url, pooled=bool(settings.DATABASE_URL_POOLED)
+        )
         _engine = create_async_engine(
             db_url,
             connect_args=connect_args,
@@ -46,6 +56,15 @@ def get_engine() -> AsyncEngine:
             echo=False,
         )
     return _engine
+
+
+async def dispose_engine() -> None:
+    """Dispose the shared SQLAlchemy engine cleanly on app shutdown."""
+    global _engine, _session_factory
+    if _engine is not None:
+        await _engine.dispose()
+        _engine = None
+        _session_factory = None
 
 
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
